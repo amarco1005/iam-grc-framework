@@ -1,8 +1,20 @@
-# Enterprise IAM & PKI Risk Register
+# Enterprise IAM, Active Directory Lab & PKI Risk Register
 
-**Reference Entry:** `GRC-2026-88421`  
+**Reference Entries:** `[GRC-01]` (Active Directory Lab) · `GRC-2026-88421` (Hybrid IAM, PKI & Telemetry Pipeline)  
 **Scoring Methodology:** `Risk Score = Likelihood (1–5) × Impact (1–5)`  
-- **Critical (20–25)** · **High (12–19)** · **Medium (6–11)** · **Low (1–5)**
+- **Critical (20–25)** · **High (12–19)** · **Medium (6–11)** · **Low (1–5)**  
+*(Note: `[GRC-01]` retains its native `12 - Medium` severity label for `RSK-AD-001` as exported from Confluence.)*
+
+## 1. Active Directory Lab Risk Register (`[GRC-01]` — `al-techblog.com`)
+
+| Risk ID | Vulnerability / Finding | Linked Control(s) | Inherent Likelihood | Inherent Impact | Risk Score | Mitigation Control | Remediation Status | Jira Ticket Reference |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **RSK-AD-001** | **Active Directory ESC1** (AD CS misconfigured certificate template) | `SC-12`, `AC-6` | 3 - Likely | 4 - Major | **12 - Medium** | Restrict misconfigured certificate template and remove `Enroll` permissions for `Domain Users`. | **In progress** | *(Pending Jira ID)* |
+| **RSK-AD-002** | **Privileged Accounts — Admin Control & Control Paths** (PingCastle Category Score: `50 / 100`) | `AC-6`, `RA-5` | 3 - Likely | 5 - Critical | **15 - High** | Audit explicit permission overrides and indirect escalation paths to Domain Admin; enforce Tier 0 separation and least privilege. | Open | *(Pending Jira ID)* |
+| **RSK-AD-003** | **Stale Objects — Inactive Users & Computers** (PingCastle Category Score: `31 / 100`) | `AC-2`, `CM-6` | 4 - Likely | 3 - Moderate | **12 - Medium** | Automate stale account discovery, disablement, and OU quarantine using PowerShell hygiene scripts. | Open | *(Pending Jira ID)* |
+| **RSK-AD-004** | **Anomalies — Backup Policy Isolation** (PingCastle Aggregated) | `SC-7`, `AC-6` | 2 - Unlikely | 4 - Major | **8 - Medium** | Review backup share ACLs and isolate system backup paths to dedicated Tier 0 / backup operator principals. | Open | *(Pending Jira ID)* |
+
+## 2. Hybrid IAM, PKI & Telemetry Pipeline Risks (`GRC-2026-88421`)
 
 | Risk ID | Risk Title & Description | Affected Systems | Linked Control(s) | Inherent Score (L×I) | Mitigation / Remediation Action | Target Residual Score | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -11,7 +23,6 @@
 | **RSK-003** | **Unplanned SSL/TLS Certificate Expiration:** Missed renewals on internal AD CS or external web certificates cause application outages and user trust failures. | IIS, Apache, Tomcat, AD CS, Let's Encrypt | `SC-12`, `AU-6` | **15 (High)** (3×5) | Operate centralized hub-and-spoke CLM orchestration (Posh-ACME + Cloudflare DNS-01 + WinRM/SSH push), proactive expiration email alerts, and live Confluence inventory tracking. | **3 (Low)** (1×3) | Mitigated |
 | **RSK-004** | **Static Service API Keys Without Rotation:** Long-lived API keys used by Pentaho for Palo Alto integration increase blast radius if leaked or compromised. | Palo Alto API, Pentaho, Secrets Vault | `IA-5` | **12 (High)** (3×4) | Automate 90-day API key rotation via privileged secrets management (e.g., CyberArk / encrypted vault) and track cutover milestones as a Jira Epic. | **4 (Low)** (1×4) | Open (Remediation Planned) |
 | **RSK-005** | **Missing MFA on On-Premises Server Access:** Direct Kerberos/LDAP administrative access to underlying Linux/Windows hosts without cloud-enforced MFA increases lateral movement risk. | On-Prem Pentaho Linux Host, AD DS | `IA-2`, `AC-6` | **16 (High)** (4×4) | Extend Okta Advanced Server Access (ASA) / MFA enforcement to underlying on-premises server architecture and restrict SSH/RDP to jump hosts. | **4 (Low)** (1×4) | Open (Remediation Planned) |
-| **RSK-006** | **Active Directory Attack Paths & Misconfigurations:** Risky delegations, stale privileged accounts, or weak GPO settings discovered in AD assessments could enable privilege escalation. | Active Directory (AD DS), Tier 0 | `RA-5`, `CM-6`, `AC-6` | **15 (High)** (3×5) | Schedule recurring PingCastle assessments, prioritize high-risk findings in Jira Cloud Epics, enforce Windows LAPS, and apply Tier 0 privilege separation. | **4 (Low)** (1×4) | Mitigated (Ongoing) |
 
 ## Governance Review Cadence
 
